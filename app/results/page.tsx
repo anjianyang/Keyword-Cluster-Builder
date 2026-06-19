@@ -40,7 +40,7 @@ export default function ResultsPage() {
               className="rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-slate-50"
               href="/"
             >
-              Upload another CSV
+              Upload another file
             </Link>
             <ExportButton clusters={clusters} />
           </div>
