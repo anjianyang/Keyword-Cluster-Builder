@@ -9,4 +9,5 @@ yarn-error.log*
 pnpm-debug.log*
 dev-server*.log
 *.zip
+keyword-clusters*.csv
 .DS_Store

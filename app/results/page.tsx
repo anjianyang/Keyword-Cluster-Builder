@@ -43,6 +43,7 @@ export default function ResultsPage() {
               Upload another file
             </Link>
             <ExportButton clusters={clusters} />
+            <ExportButton clusters={clusters} detailed />
           </div>
         </header>
 
@@ -50,7 +51,7 @@ export default function ResultsPage() {
           <div className="rounded-3xl border border-amber-200 bg-amber-50 p-8 text-amber-900">
             <h2 className="text-xl font-semibold">No clusters found</h2>
             <p className="mt-2 text-sm leading-6">
-              Upload a CSV first so the browser can generate clusters.
+              Upload a CSV, TSV, or TXT file so the browser can generate clusters.
             </p>
             <Link
               className="mt-5 inline-flex rounded-full bg-amber-900 px-5 py-3 text-sm font-semibold text-white"

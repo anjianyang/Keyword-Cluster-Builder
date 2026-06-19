@@ -1,4 +1,5 @@
-import type { KeywordCluster } from "./types";
+import { analyzeKeyword } from "./analysis";
+import type { KeywordCluster, KeywordRecord } from "./types";
 
 export const clusterStorageKey = "keyword-cluster-builder:clusters";
 
@@ -14,7 +15,21 @@ export function loadClusters(): KeywordCluster[] {
   }
 
   try {
-    return JSON.parse(storedClusters) as KeywordCluster[];
+    const parsed = JSON.parse(storedClusters) as Array<
+      Omit<KeywordCluster, "keywords"> & { keywords: Array<string | KeywordRecord> }
+    >;
+
+    return parsed.map((cluster) => {
+      const records = cluster.keywords.map((keyword) =>
+        typeof keyword === "string" ? analyzeKeyword(keyword) : keyword
+      );
+
+      return {
+        ...cluster,
+        keywords: records,
+        dominantIntent: cluster.dominantIntent ?? "Unknown"
+      };
+    });
   } catch {
     return [];
   }

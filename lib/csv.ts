@@ -1,3 +1,6 @@
+import { analyzeKeyword } from "./analysis";
+import type { KeywordCluster, KeywordRecord } from "./types";
+
 export const supportedKeywordColumns = [
   "keyword",
   "keywords",
@@ -21,6 +24,25 @@ export const supportedKeywordColumns = [
   "top_query",
   "top_queries"
 ];
+
+export const supportedMetricColumns = [
+  "volume",
+  "search volume",
+  "keyword volume",
+  "difficulty",
+  "kd",
+  "keyword difficulty",
+  "cpc",
+  "clicks",
+  "impressions",
+  "ctr",
+  "position",
+  "traffic"
+];
+
+function normalizeHeader(header: string) {
+  return header.trim().toLowerCase();
+}
 
 function parseDelimited(content: string, delimiter: string): string[][] {
   const rows: string[][] = [];
@@ -84,52 +106,74 @@ export function parseTsv(content: string): string[][] {
 }
 
 export function detectKeywordColumn(headers: string[]): number {
-  const normalizedHeaders = headers.map((header) => header.trim().toLowerCase());
-  return normalizedHeaders.findIndex((header) =>
-    supportedKeywordColumns.includes(header)
-  );
+  return headers
+    .map(normalizeHeader)
+    .findIndex((header) => supportedKeywordColumns.includes(header));
 }
 
-function extractKeywordsFromRows(rows: string[][], format: "CSV" | "TSV") {
+function extractRecordsFromRows(
+  rows: string[][],
+  format: "CSV" | "TSV"
+): KeywordRecord[] {
   if (rows.length < 2) {
     throw new Error(`${format} must include a header row and at least one keyword row.`);
   }
 
-  const columnIndex = detectKeywordColumn(rows[0]);
+  const normalizedHeaders = rows[0].map(normalizeHeader);
+  const keywordColumnIndex = detectKeywordColumn(rows[0]);
 
-  if (columnIndex < 0) {
+  if (keywordColumnIndex < 0) {
     throw new Error(
-      `No keyword column found. Supported column names: ${supportedKeywordColumns.join(
+      `No keyword column found. Supported columns are: ${supportedKeywordColumns.join(
         ", "
       )}.`
     );
   }
 
-  const keywords = Array.from(
-    new Set(
-      rows
-        .slice(1)
-        .map((row) => row[columnIndex]?.trim())
-        .filter((keyword): keyword is string => Boolean(keyword))
-    )
-  );
+  const metricColumns = normalizedHeaders
+    .map((header, index) => ({ header, index }))
+    .filter(({ header }) => supportedMetricColumns.includes(header));
+  const records = new Map<string, KeywordRecord>();
 
-  if (keywords.length === 0) {
-    throw new Error(`${format} does not contain any valid keywords.`);
+  rows.slice(1).forEach((row) => {
+    const keyword = row[keywordColumnIndex]?.trim();
+    if (!keyword) {
+      return;
+    }
+
+    const metrics = Object.fromEntries(
+      metricColumns
+        .map(({ header, index }) => [header, row[index]?.trim() ?? ""])
+        .filter(([, value]) => Boolean(value))
+    );
+    const key = keyword.toLowerCase();
+    const existing = records.get(key);
+
+    if (existing) {
+      existing.metrics = { ...metrics, ...existing.metrics };
+      return;
+    }
+
+    records.set(key, analyzeKeyword(keyword, metrics));
+  });
+
+  const keywordRecords = Array.from(records.values());
+  if (keywordRecords.length === 0) {
+    throw new Error(`No valid keywords found in ${format} file.`);
   }
 
-  return keywords;
+  return keywordRecords;
 }
 
-export function extractKeywordsFromCsv(content: string): string[] {
-  return extractKeywordsFromRows(parseCsv(content), "CSV");
+export function extractKeywordRecordsFromCsv(content: string): KeywordRecord[] {
+  return extractRecordsFromRows(parseCsv(content), "CSV");
 }
 
-export function extractKeywordsFromTsv(content: string): string[] {
-  return extractKeywordsFromRows(parseTsv(content), "TSV");
+export function extractKeywordRecordsFromTsv(content: string): KeywordRecord[] {
+  return extractRecordsFromRows(parseTsv(content), "TSV");
 }
 
-export function extractKeywordsFromTxt(content: string): string[] {
+export function extractKeywordRecordsFromTxt(content: string): KeywordRecord[] {
   const keywords = Array.from(
     new Set(
       content
@@ -141,42 +185,93 @@ export function extractKeywordsFromTxt(content: string): string[] {
   );
 
   if (keywords.length === 0) {
-    throw new Error("TXT does not contain any valid keywords.");
+    throw new Error("No valid keywords found in TXT file.");
   }
 
-  return keywords;
+  return keywords.map((keyword) => analyzeKeyword(keyword));
 }
 
-export function extractKeywordsFromFile(
+export function extractKeywordRecordsFromFile(
   content: string,
   fileName: string
-): string[] {
+): KeywordRecord[] {
   const extension = fileName.split(".").pop()?.toLowerCase();
 
   if (extension === "csv") {
-    return extractKeywordsFromCsv(content);
+    return extractKeywordRecordsFromCsv(content);
   }
-
   if (extension === "tsv") {
-    return extractKeywordsFromTsv(content);
+    return extractKeywordRecordsFromTsv(content);
   }
-
   if (extension === "txt") {
-    return extractKeywordsFromTxt(content);
+    return extractKeywordRecordsFromTxt(content);
   }
 
   throw new Error("Unsupported file type. Please upload a CSV, TSV, or TXT file.");
 }
 
-export function toClusteredCsv(
-  clusters: Array<{ clusterName: string; keywords: string[] }>
-): string {
-  const escapeCell = (value: string) => `"${value.replaceAll('"', '""')}"`;
-  const rows = [["cluster_name", "keyword"]];
+export function extractKeywordsFromCsv(content: string): string[] {
+  return extractKeywordRecordsFromCsv(content).map(({ keyword }) => keyword);
+}
+
+export function extractKeywordsFromTsv(content: string): string[] {
+  return extractKeywordRecordsFromTsv(content).map(({ keyword }) => keyword);
+}
+
+export function extractKeywordsFromTxt(content: string): string[] {
+  return extractKeywordRecordsFromTxt(content).map(({ keyword }) => keyword);
+}
+
+export function extractKeywordsFromFile(content: string, fileName: string): string[] {
+  return extractKeywordRecordsFromFile(content, fileName).map(({ keyword }) => keyword);
+}
+
+function escapeCell(value: string | number): string {
+  return `"${String(value).replaceAll('"', '""')}"`;
+}
+
+export function toClusteredCsv(clusters: KeywordCluster[]): string {
+  const rows: Array<Array<string | number>> = [["cluster_name", "keyword"]];
 
   clusters.forEach((cluster) => {
-    cluster.keywords.forEach((keyword) => {
+    cluster.keywords.forEach(({ keyword }) => {
       rows.push([cluster.clusterName, keyword]);
+    });
+  });
+
+  return rows.map((row) => row.map(escapeCell).join(",")).join("\n");
+}
+
+export function toDetailedClusteredCsv(clusters: KeywordCluster[]): string {
+  const metricColumns = supportedMetricColumns.filter((metric) =>
+    clusters.some((cluster) =>
+      cluster.keywords.some((record) =>
+        Object.prototype.hasOwnProperty.call(record.metrics, metric)
+      )
+    )
+  );
+  const headers = [
+    "cluster_name",
+    "keyword",
+    "intent",
+    "modifiers",
+    "cluster_size",
+    "dominant_intent",
+    ...metricColumns
+  ];
+  const rows: Array<Array<string | number>> = [headers];
+
+  clusters.forEach((cluster) => {
+    cluster.keywords.forEach((record) => {
+      rows.push([
+        cluster.clusterName,
+        record.keyword,
+        record.intent,
+        record.modifiers.join("; "),
+        cluster.keywords.length,
+        cluster.dominantIntent,
+        ...metricColumns.map((metric) => record.metrics[metric] ?? "")
+      ]);
     });
   });
 

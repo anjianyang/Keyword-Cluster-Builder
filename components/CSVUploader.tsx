@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { KeywordRecord } from "@/lib/types";
 
 type CSVUploaderProps = {
-  onKeywordsReady: (keywords: string[]) => void;
-  extractKeywords: (content: string, fileName: string) => string[];
+  onKeywordsReady: (keywords: KeywordRecord[]) => void;
+  extractKeywords: (content: string, fileName: string) => KeywordRecord[];
 };
 
 export function CSVUploader({

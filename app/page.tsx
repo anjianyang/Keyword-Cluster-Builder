@@ -3,13 +3,17 @@
 import { useRouter } from "next/navigation";
 import { CSVUploader } from "@/components/CSVUploader";
 import { clusterKeywords } from "@/lib/clustering";
-import { extractKeywordsFromFile, supportedKeywordColumns } from "@/lib/csv";
+import {
+  extractKeywordRecordsFromFile,
+  supportedKeywordColumns
+} from "@/lib/csv";
 import { saveClusters } from "@/lib/storage";
+import type { KeywordRecord } from "@/lib/types";
 
 export default function UploadPage() {
   const router = useRouter();
 
-  function handleKeywordsReady(keywords: string[]) {
+  function handleKeywordsReady(keywords: KeywordRecord[]) {
     const clusters = clusterKeywords(keywords);
     saveClusters(clusters);
     router.push("/results");
@@ -52,15 +56,42 @@ export default function UploadPage() {
         </header>
 
         <CSVUploader
-          extractKeywords={extractKeywordsFromFile}
+          extractKeywords={extractKeywordRecordsFromFile}
           onKeywordsReady={handleKeywordsReady}
         />
+
+        <section className="rounded-3xl border border-slate-200 bg-white/75 p-6 shadow-sm">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-semibold text-ink">Try a sample file</h2>
+              <p className="mt-1 text-sm text-muted">
+                Download a ready-to-upload example in your preferred format.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[
+                ["Sample CSV", "/sample-files/sample-keyword.csv"],
+                ["Sample TSV", "/sample-files/sample-keywords.tsv"],
+                ["Sample TXT", "/sample-files/sample-keywords.txt"]
+              ].map(([label, href]) => (
+                <a
+                  className="rounded-full border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                  download
+                  href={href}
+                  key={href}
+                >
+                  {label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
 
         <section className="grid gap-4 md:grid-cols-3">
           {[
             ["Private by design", "All file processing happens in the browser."],
-            ["Fast token logic", "Clusters by overlapping meaningful words."],
-            ["Export-ready", "Download cluster_name and keyword columns."]
+            ["Intent-aware", "Detects intent and modifiers with local rules."],
+            ["Export-ready", "Choose simple or detailed workflow exports."]
           ].map(([title, description]) => (
             <div
               className="rounded-3xl border border-slate-200 bg-white/75 p-6 shadow-sm"

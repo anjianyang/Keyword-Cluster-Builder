@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 - 2026-06-20
+
+- Improved clustering accuracy.
+- Added keyword intent detection.
+- Added modifier detection.
+- Added detailed export.
+- Added metric preservation.
+- Added sample file downloads.
+
 ## 0.2.0 - 2026-06-20
 
 - Added TSV upload support.
