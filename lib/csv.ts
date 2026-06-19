@@ -277,3 +277,37 @@ export function toDetailedClusteredCsv(clusters: KeywordCluster[]): string {
 
   return rows.map((row) => row.map(escapeCell).join(",")).join("\n");
 }
+
+export function toContentPlanCsv(clusters: KeywordCluster[]): string {
+  const headers = [
+    "cluster_name",
+    "priority",
+    "intent",
+    "page_type",
+    "primary_keyword",
+    "secondary_keywords",
+    "suggested_title",
+    "url_slug",
+    "content_angle",
+    "recommended_sections"
+  ];
+  const rows: Array<Array<string | number>> = [headers];
+
+  clusters.forEach((cluster) => {
+    const plan = cluster.contentPlan;
+    rows.push([
+      cluster.clusterName,
+      plan.priority,
+      cluster.dominantIntent,
+      plan.pageType,
+      plan.primaryKeyword,
+      plan.secondaryKeywords.join("; "),
+      plan.suggestedTitle,
+      plan.urlSlug,
+      plan.contentAngle,
+      plan.recommendedSections.join("; ")
+    ]);
+  });
+
+  return rows.map((row) => row.map(escapeCell).join(",")).join("\n");
+}

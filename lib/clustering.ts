@@ -3,6 +3,7 @@ import {
   getCoreTokens,
   getDominantIntent
 } from "./analysis";
+import { createContentPlan } from "./content-plan";
 import type {
   ClusterStats,
   KeywordCluster,
@@ -131,13 +132,24 @@ export function clusterKeywords(
         .map(getRecordVolume)
         .filter((volume): volume is number => volume !== undefined);
 
+      const clusterName = chooseClusterName(clusterRecords);
+      const dominantIntent = getDominantIntent(clusterRecords);
+      const totalVolume =
+        volumes.length > 0
+          ? volumes.reduce((total, volume) => total + volume, 0)
+          : undefined;
+
       return {
-        clusterName: chooseClusterName(clusterRecords),
+        clusterName,
         keywords: clusterRecords,
-        dominantIntent: getDominantIntent(clusterRecords),
-        ...(volumes.length > 0
-          ? { totalVolume: volumes.reduce((total, volume) => total + volume, 0) }
-          : {})
+        dominantIntent,
+        ...(totalVolume !== undefined ? { totalVolume } : {}),
+        contentPlan: createContentPlan(
+          clusterName,
+          clusterRecords,
+          dominantIntent,
+          totalVolume
+        )
       };
     })
     .sort((first, second) => second.keywords.length - first.keywords.length);

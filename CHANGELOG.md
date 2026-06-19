@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 - 2026-06-20
+
+- Added free MVP positioning for individuals and teams.
+- Added feedback mailto placeholder.
+- Added Markdown Brief Export.
+- Added Project JSON Export.
+- Added Project JSON Import.
+- Added public sample file downloads.
+- Added content-plan generation, priority, page type, and URL slugs.
+- Added search, filter, and sort controls.
+- Updated README for free launch and demand validation.
+
 ## 0.3.0 - 2026-06-20
 
 - Improved clustering accuracy.
