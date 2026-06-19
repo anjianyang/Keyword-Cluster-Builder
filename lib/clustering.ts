@@ -1,20 +1,16 @@
-import { analyzeKeyword, getCoreTokens } from "./analysis";
+import {
+  analyzeKeyword,
+  getCoreTokens,
+  getDominantIntent
+} from "./analysis";
 import type {
   ClusterStats,
   KeywordCluster,
-  KeywordIntent,
   KeywordRecord
 } from "./types";
 
 const categoryTokens = new Set(["cat", "dog"]);
 const volumeColumns = ["volume", "search volume", "keyword volume"];
-const intentPriority: KeywordIntent[] = [
-  "Transactional",
-  "Commercial",
-  "Informational",
-  "Navigational",
-  "Unknown"
-];
 
 function uniqueTokens(tokens: string[]) {
   return Array.from(new Set(tokens));
@@ -82,15 +78,6 @@ function chooseClusterName(records: KeywordRecord[]): string {
         getCoreTokens(first.keyword).length - getCoreTokens(second.keyword).length;
       return tokenDifference || first.keyword.length - second.keyword.length;
     })[0]?.keyword ?? "Untitled Cluster";
-}
-
-function getDominantIntent(records: KeywordRecord[]): KeywordIntent {
-  const counts = new Map<KeywordIntent, number>();
-  records.forEach(({ intent }) => counts.set(intent, (counts.get(intent) ?? 0) + 1));
-
-  return [...intentPriority].sort(
-    (first, second) => (counts.get(second) ?? 0) - (counts.get(first) ?? 0)
-  )[0];
 }
 
 function parseMetricNumber(value?: string): number | undefined {

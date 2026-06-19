@@ -1,5 +1,12 @@
 import type { KeywordIntent, KeywordRecord } from "./types";
 
+const intentPriority: KeywordIntent[] = [
+  "Transactional",
+  "Commercial",
+  "Informational",
+  "Navigational"
+];
+
 export const weakModifierTokens = new Set([
   "best",
   "top",
@@ -109,6 +116,23 @@ export function detectModifiers(keyword: string): string[] {
   });
 
   return Array.from(found);
+}
+
+export function getDominantIntent(records: KeywordRecord[]): KeywordIntent {
+  const recognizedRecords = records.filter(({ intent }) => intent !== "Unknown");
+
+  if (recognizedRecords.length === 0) {
+    return "Unknown";
+  }
+
+  const counts = new Map<KeywordIntent, number>();
+  recognizedRecords.forEach(({ intent }) => {
+    counts.set(intent, (counts.get(intent) ?? 0) + 1);
+  });
+
+  return [...intentPriority].sort(
+    (first, second) => (counts.get(second) ?? 0) - (counts.get(first) ?? 0)
+  )[0];
 }
 
 export function analyzeKeyword(
