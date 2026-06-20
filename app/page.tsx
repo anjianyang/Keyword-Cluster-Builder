@@ -148,19 +148,15 @@ export default function UploadPage() {
                 Future Pro / Agency features may include larger files, white-label reports, saved cloud projects, and team workflows.
               </p>
             </div>
-            <div className="flex flex-col items-center gap-3 text-center lg:items-end lg:text-right">
-              <a
-                className="inline-flex justify-center rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink transition hover:bg-indigo-50"
-                href="mailto:anjianyang53@gmail.com?subject=Keyword%20Cluster%20Builder%20Feedback"
-              >
-                Send feedback
-              </a>
-              <a className="text-sm font-semibold text-indigo-200 hover:text-white" href="mailto:anjianyang53@gmail.com">
-                anjianyang53@gmail.com
-              </a>
-              <p className="max-w-60 text-xs leading-5 text-slate-400">
-                If the button does not open your email app, email us directly.
+            <div className="max-w-72 text-center lg:text-right">
+              <h3 className="text-lg font-semibold">Feedback &amp; Pro requests</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-300">
+                We are collecting feedback during the free MVP launch. A private
+                feedback form is coming soon.
               </p>
+              <span className="mt-4 inline-flex rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-slate-300">
+                Feedback form coming soon
+              </span>
             </div>
           </div>
         </section>

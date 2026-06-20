@@ -98,4 +98,4 @@ git push -u origin main
 
 ## Before Launch
 
-Replace the placeholder feedback address [anjianyang53@gmail.com](mailto:anjianyang53@gmail.com) in `app/page.tsx` with the real support email.
+Feedback form coming soon.
