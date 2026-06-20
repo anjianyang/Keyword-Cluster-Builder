@@ -148,7 +148,7 @@ export default function UploadPage() {
                 Future Pro / Agency features may include larger files, white-label reports, saved cloud projects, and team workflows.
               </p>
             </div>
-            <a className="inline-flex justify-center rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink transition hover:bg-indigo-50" href="mailto:your-email@example.com?subject=Keyword Cluster Builder Feedback">
+            <a className="inline-flex justify-center rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink transition hover:bg-indigo-50" href="mailto:anjianyang53@gmail.com?subject=Keyword Cluster Builder Feedback">
               Send feedback
             </a>
           </div>
